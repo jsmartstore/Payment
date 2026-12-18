@@ -1,0 +1,364 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deposit</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://zdkfzmuuqvypyijjixyv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tbBM84YIpM6p5o0ZiO6QhA_JJhlBBVc";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+</script>
+<style>
+body{margin:0;font-family:sans-serif;background:#eef6f3;text-align:center}
+.top{background:#f8fffc;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+.logoBox{display:flex;align-items:center;background:#fff;border-radius:12px;padding:4px 8px;min-height:36px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.logoBox img{height:30px;max-width:160px;object-fit:contain;display:block}
+.timer{background:#0b3d4a;color:white;padding:10px 16px;border-radius:12px;font-weight:bold;font-size:18px}
+.head{padding:15px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.head small{color:#666;font-size:14px}
+.head b{font-size:32px}
+.card{background:white;margin:12px;padding:18px;border-radius:18px;text-align:left;border:1px solid #d9f0e6}
+.card.lock{opacity:.6;border-style:dashed}
+.step{display:flex;gap:12px;align-items:flex-start}
+.num{width:36px;height:36px;min-width:36px;background:#0b8a5f;color:white;border-radius:50%;display:grid;place-items:center;font-weight:900}
+.num2{background:#eef2f1;color:#999}
+h3{margin:0;font-size:18px}
+.card p{color:#666;font-size:14px;line-height:1.5}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #ccc;font-size:17px;box-sizing:border-box;margin-top:12px}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:#00c853;color:white;font-size:18px;font-weight:bold;margin-top:12px}
+.paybtn{background:#007a4a}
+.qrbox{position:relative;width:230px;margin:10px auto;overflow:hidden;border-radius:12px;background:#fff}
+.qrbox img{width:230px;background:white;padding:10px;box-sizing:border-box;display:block}
+.secure{color:#2e7d5b;font-weight:600;font-size:14px}
+#ord{font-size:11px !important;color:#888;font-weight:400;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
+.page{display:none}.page.active{display:block}
+.err404{text-align:center;padding:60px 20px;display:none}
+.err404 b{font-size:90px;color:#0b3d4a;display:block;line-height:1}
+.err404 h2{margin:10px 0 5px}
+.err404 p{color:#666}
+.pendIcon{font-size:60px}
+.succIcon{font-size:60px}
+.countDown{font-size:13px;color:#888;margin-top:10px}
+#loading{position:fixed;inset:0;background:linear-gradient(180deg,#eef6f3,#d9f0e6);z-index:9999;padding:30px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.loadLogo{font-size:52px;animation:float 1.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.08)}}
+.ringWrap{position:relative;width:120px;height:120px;margin:20px auto}
+.ring{width:120px;height:120px;border-radius:50%;border:9px solid #d9f0e6;border-top-color:#00c853;border-right-color:#0b8a5f;animation:spin 0.8s linear infinite;box-sizing:border-box;box-shadow:0 0 20px rgba(0,200,83,.25)}
+.ringInner{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:900;color:#0b3d4a}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loadMsg{font-weight:900;color:#0b3d4a;font-size:22px;margin-top:10px}
+#loadSub{color:#666;font-size:14px;margin-top:6px}
+.loadBox{background:white;border:1px solid #d9f0e6;border-radius:16px;padding:14px;width:100%;max-width:330px;margin-top:18px;text-align:left;box-shadow:0 8px 25px rgba(0,0,0,.08)}
+.loadBox b{font-size:12px;color:#888;letter-spacing:1px}
+.loadBox div{font-weight:800;color:#0b3d4a;margin-top:3px;word-break:break-all;font-size:15px}
+.barBg{height:12px;background:#fff;border:1px solid #d9f0e6;border-radius:99px;overflow:hidden;margin-top:16px;width:100%;max-width:330px}
+#bar{height:100%;width:0%;background:linear-gradient(90deg,#00c853,#0b8a5f,#00c853);background-size:200% 100%;animation:shimmer 1s linear infinite;border-radius:99px;transition:width .3s}
+@keyframes shimmer{to{background-position:-200% 0}}
+#barTxt{font-size:13px;color:#555;margin-top:8px;font-weight:700}
+.dots span{display:inline-block;width:9px;height:9px;background:#00c853;border-radius:50%;margin:0 4px;animation:blink 1s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
+</style></head><body>
+<div id="loading">
+<div class="loadLogo">💳</div>
+<div class="ringWrap"><div class="ring"></div><div class="ringInner" id="secNum">15</div></div>
+<div id="loadMsg">Please Wait...</div>
+<div id="loadSub">Please wait, tumhara order verify ho raha he</div>
+<div class="dots" style="margin-top:12px"><span></span><span></span><span></span></div>
+<div class="loadBox">
+<b>ORDER NO</b><div id="loadOrder">...</div>
+<b style="display:block;margin-top:10px">AMOUNT</b><div id="loadAmt">...</div>
+</div>
+<div class="barBg"><div id="bar"></div></div>
+<div id="barTxt">0% • 15 second reh gaye</div>
+</div>
+<div id="page404" class="err404">
+<b>404</b>
+<h2>Page Not Found</h2>
+<p>Ye link expire ho gaya he ya ghalat he.<br>JS Mart se dobara Deposit karo.</p>
+<button onclick="closePage()" style="max-width:250px">Close</button>
+</div>
+<div id="mainWrap" style="display:none">
+<div class="top"><div class="logoBox"><img id="mlogo" onerror="this.style.display='none'"></div><div class="timer">⏱ <span id="t">14:00</span></div></div>
+<div class="head"><div><small>Amount to pay</small><br><span style="color:#666" id="curLbl">PKR</span> <b id="amt"></b><div id="usdtPayBox" style="display:none;margin-top:4px"><b id="usdtPayAmt" style="font-size:30px;color:#00a651">-- USDT</b><div style="font-size:12px;color:#888"><span id="curLbl2">PKR</span> <span id="amtSmall"></span> ka hai</div></div></div><div style="font-size:12px;color:#666">Order: <b id="ord"></b> | <span id="mth"></span></div></div>
+<div id="page1" class="page active">
+<div class="card" id="step1"><div class="step"><div class="num">1</div><div style="flex:1;min-width:0"><h3 id="step1Title">Confirm your mobile number</h3><p id="step1Txt" style="font-size:13px;color:#666;margin:8px 0 0">Enter the DANA / ShopeePay / OVO / GoPay / Bank number</p><input id="mynum" placeholder="08XX XXXX XXXX" inputmode="numeric"><button id="confirmBtn" onclick="confirmNum()">Confirm & show QR code</button></div></div></div>
+</div>
+<div id="page2" class="page">
+<div class="card lock" id="step2"><div class="step"><div class="num num2" id="n2">2</div><div style="flex:1;min-width:0"><h3 id="scanTitle">Scan QR & pay</h3><div id="qrwrap" style="display:none;text-align:center"><div class="qrbox"><img id="dynQR" fetchpriority="high" decoding="async"></div><div id="usdtAddrBox" style="display:none;background:#fff;border:1px dashed #00c853;border-radius:12px;padding:10px;margin:10px auto;max-width:230px;word-break:break-all;font-size:13px;text-align:left"><b>USDT Address (TR20):</b><br><span id="usdtAddrTxt"></span><br><button onclick="navigator.clipboard.writeText(document.getElementById('usdtAddrTxt').innerText);alert('Address Copy ho gaya')" style="background:#00c853;margin-top:8px">Copy Address</button></div><button id="paidBtn" class="paybtn" onclick="showTrx()">I've Paid</button></div></div></div></div>
+<div class="card" id="trxbox" style="display:none"><h3 id="trxTitle">Trx ID Likho</h3><input id="trx" placeholder="Trx ID / TID"><button id="submitBtn" onclick="submitTrx()">Submit - Pending Karein</button><p id="done" style="display:none;color:green;font-weight:bold">✅ Submit ho gaya! App me Pending dikhega.</p></div>
+</div>
+<div id="page3" class="page">
+<div class="card" style="text-align:center">
+<div class="pendIcon">⏳</div>
+<h3 id="pendTitle" style="text-align:center;font-size:22px;margin-top:10px">Payment Receive Pending</h3>
+<div style="background:#fff3cd;border:1px solid #ffd700;border-radius:12px;padding:12px;margin-top:12px;text-align:left;font-size:14px;line-height:1.7">
+<b>Order:</b> <span id="pendOrder"></span><br>
+<b>Amount:</b> <span class="curTxt">PKR</span> <span id="pendAmt"></span><br>
+<b>Trx ID:</b> <span id="pendTrx"></span><br>
+<b>Status:</b> <span style="color:#b77900;font-weight:900">⏳ Pending</span>
+</div>
+</div>
+</div>
+<div id="page4" class="page">
+<div class="card" style="text-align:center">
+<div class="succIcon">✅</div>
+<h3 id="succTitle" style="text-align:center;font-size:24px;margin-top:10px;color:#00a651">Payment Success</h3>
+<div style="background:#e8f9ef;border:1px solid #00c853;border-radius:12px;padding:12px;margin-top:12px;text-align:left;font-size:14px;line-height:1.7">
+<b>Order:</b> <span id="succOrder"></span><br>
+<b>Amount:</b> <span class="curTxt">PKR</span> <span id="succAmt"></span><br>
+<b>Status:</b> <span style="color:#00a651;font-weight:900">✅ Approved</span>
+</div>
+<div class="countDown">Ye page <b id="succTimer">60</b> second me auto band ho jayega</div>
+</div>
+</div>
+<p class="secure">🛡 Payments are processed securely.</p>
+</div>
+<script>
+let ORDER_NO = new URLSearchParams(location.search).get('order');
+let TIMER_ID = null;
+let POLL_ID = null;
+let SUCCESS_TIMER = null;
+const USDT_QR = "https://api.qrserver.com/v1/create-qr-code/?size=230x230&data=0xa857059175645931e5e977ece1b96c0054b15f95";
+const USDT_ADDRESS = "0xa857059175645931e5e977ece1b96c0054b15f95";
+const DANA_QR = "https://i.postimg.cc/m2kgPgZd/IMG-20261209-WA0018.jpg";
+const SHOPEE_QR = "https://i.postimg.cc/kg89SV0X/IMG-20261209-WA0019.jpg";
+const PK_QR = "https://i.postimg.cc/Kvx9gBxq/IMG-20261207-WA0086.jpg";
+[USDT_QR,DANA_QR,SHOPEE_QR,PK_QR].forEach(u=>{let im=new Image();im.src=u;});
+// ASLI LOGO - SIRF PHOTO - KOI SVG NAHI
+const DANA_LOGO = "https://idamanweddingorganizer.com/wp-content/uploads/2022/07/Logo-Dana.png";
+const SHOPEE_LOGO = "https://logowik.com/content/uploads/images/t_shopeepay4268.jpg";
+const JAZZ_LOGO = "https://cdn.shopify.com/s/files/1/0687/2367/1093/files/Jazzcash_new.png?v=1769337087";
+const EASY_LOGO = "https://seeklogo.com/images/E/easypaisa-logo-6B03C216AD-seeklogo.com.png";
+const OVO_LOGO = "https://d3nglpcg1mlj3k.cloudfront.net/BankList/18/OVO.webp";
+const GOPAY_LOGO = "https://images.seeklogo.com/logo-png/33/1/gopay-logo-png_seeklogo-338233.png";
+const USDT_LOGO = "https://assets.coingecko.com/coins/images/325/large/Tether.png";
+const BINANCE_LOGO = "https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png";
+function closePage(){
+try{window.open('','_self').close();}catch(e){}
+try{window.close();}catch(e){}
+setTimeout(()=>{ try{history.back();}catch(e){} },300);
+setTimeout(()=>{ window.location.href='about:blank'; },600);
+}
+function show404(){
+document.getElementById('loading').style.display='none';
+document.getElementById('mainWrap').style.display='none';
+document.getElementById('page404').style.display='block';
+if(TIMER_ID) clearInterval(TIMER_ID);
+if(POLL_ID) clearInterval(POLL_ID);
+}
+function showMain(){
+document.getElementById('loading').style.display='none';
+document.getElementById('mainWrap').style.display='block';
+}
+function goPage(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page'+n).classList.add('active');window.scrollTo(0,0);}
+let p=new URLSearchParams(location.search);
+let m=(p.get('method')||'').toLowerCase();
+let CUR = 'PKR';
+function isIDMethod(mm){
+  mm=(mm||'').toLowerCase();
+  return mm.includes('dana') || mm.includes('shopee') || mm.includes('ovo') || mm.includes('gopay') || mm.includes('qris') || mm.includes('indonesia') || mm.includes('idr');
+}
+let USDT_PAY_RATE_PKR=267;let USDT_PAY_RATE_IDR=16000;
+async function fetchPayRate(){try{let r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=pkr,idr');let j=await r.json();if(j.tether?.pkr)USDT_PAY_RATE_PKR=j.tether.pkr-10;if(j.tether?.idr)USDT_PAY_RATE_IDR=j.tether.idr-500;updateUsdtPay();}catch(e){}}
+fetchPayRate();
+function updateUsdtPay(){
+  let box=document.getElementById('usdtPayBox');if(!box)return;
+  if(m.includes('usdt')||m.includes('binance')){
+    let amtVal=parseFloat(p.get('amount')||document.getElementById('amt').innerText||0)||0;
+    let rate=CUR==='IDR'?USDT_PAY_RATE_IDR:USDT_PAY_RATE_PKR;
+    let usdt=(amtVal/rate).toFixed(2);
+    document.getElementById('usdtPayAmt').innerText=usdt+' USDT';
+    document.getElementById('curLbl2').innerText=CUR;
+    document.getElementById('amtSmall').innerText=amtVal;
+    document.getElementById('amt').style.fontSize='14px';
+    document.getElementById('amt').style.color='#888';
+    box.style.display='block';
+  }else{
+    box.style.display='none';
+    document.getElementById('amt').style.fontSize='';
+    document.getElementById('amt').style.color='';
+  }
+}
+function applyLang(){
+  let isID = CUR==='IDR';
+let T = isID ? {step1Title:'Wallet name',step1Txt:'Wallet name',step1Ph:'Wallet name',confirmBtn:'Confirm & Lihat QR',scanTitle:'Scan QR & Bayar',paidBtn:"I've Paid",trxTitle:'Tulis Trx ID',submitBtn:'Submit - Pending',pendTitle:'Pembayaran Pending',succTitle:'Pembayaran Berhasil'} : {step1Title:'Wallet name',step1Txt:'Wallet name',step1Ph:'Wallet name',confirmBtn:'Confirm & QR Dekho',scanTitle:'QR Scan Karo & Pay Karo',paidBtn:"I've Paid",trxTitle:'Trx ID Likho',submitBtn:'Submit - Pending Karo',pendTitle:'Payment Pending Hai',succTitle:'Payment Success'};
+  let e=(id)=>document.getElementById(id);
+  if(e('step1Title')&&(m.includes('usdt')||m.includes('binance'))){e('step1Title').innerText=T.step1Title;e('step1Txt').innerText=T.step1Txt;e('mynum').placeholder=T.step1Ph;}
+  if(e('confirmBtn'))e('confirmBtn').innerText=T.confirmBtn;
+  if(e('scanTitle'))e('scanTitle').innerText=T.scanTitle;
+  if(e('paidBtn'))e('paidBtn').innerText=T.paidBtn;
+  if(e('trxTitle'))e('trxTitle').innerText=T.trxTitle;
+  if(e('submitBtn'))e('submitBtn').innerText=T.submitBtn;
+  if(e('pendTitle'))e('pendTitle').innerText=T.pendTitle;
+  if(e('succTitle'))e('succTitle').innerText=T.succTitle;
+}
+function setCurrency(){
+  let curParam=(p.get('cur')||'').toUpperCase();
+  if(curParam==='IDR'||curParam==='PKR'){CUR=curParam;}
+  else{let isID = m.includes('dana')||m.includes('shopee')||m.includes('ovo')||m.includes('gopay')||m.includes('qris')||m.includes('idr');CUR = isID ? 'IDR' : 'PKR';}
+  document.getElementById('curLbl').innerText = CUR;
+  document.querySelectorAll('.curTxt').forEach(e=>e.innerText=CUR);
+  document.getElementById('loadAmt').innerText = CUR+' '+(p.get('amount')||'--')+' • '+(p.get('method')||'');
+  updateUsdtPay();
+  applyLang();
+}
+function getQRForMethod(mm){
+  mm=(mm||'').toLowerCase();
+  if(mm.includes('usdt')||mm.includes('binance')) return USDT_QR;
+  if(mm.includes('dana')) return DANA_QR;
+  if(mm.includes('shopee')) return SHOPEE_QR;
+  return PK_QR;
+}
+function setStep1ForMethod(mm){
+  let inp=document.getElementById('mynum');
+  if(mm.includes('usdt')||mm.includes('binance')){
+    inp.inputMode='text';
+    applyLang();
+    return;
+  }
+  if(mm.includes('dana')||mm.includes('shopee')||mm.includes('ovo')||mm.includes('gopay')||mm.includes('idr')){
+    document.getElementById('step1Title').innerText='Confirm your DANA / ShopeePay number';
+    document.getElementById('step1Txt').innerText='Enter the DANA / ShopeePay / OVO / GoPay / Bank number';
+    inp.placeholder='08XX XXXX XXXX';
+  }else{
+    document.getElementById('step1Title').innerText='Confirm your mobile number';
+    document.getElementById('step1Txt').innerText='Enter the Easypaisa / JazzCash number';
+    inp.placeholder='03XX XXXXXXX';
+  }
+}
+if(p.get('amount')) document.getElementById('amt').innerText=p.get('amount');
+if(p.get('order')) document.getElementById('ord').innerText=p.get('order');
+if(p.get('method')){document.getElementById('mth').innerText=p.get('method');}
+document.getElementById('loadOrder').innerText=p.get('order')||'No Order';
+setCurrency();
+setStep1ForMethod(m);
+let logoImg=document.getElementById('mlogo');
+function showLogo(){
+  if(m.includes('binance')){ logoImg.src=BINANCE_LOGO; return; }
+  if(m.includes('usdt')){ logoImg.src=USDT_LOGO; return; }
+  if(m.includes('shopee')){ logoImg.src=SHOPEE_LOGO; return; }
+  if(m.includes('dana')){ logoImg.src=DANA_LOGO; return; }
+  if(m.includes('jazz')){ logoImg.src=JAZZ_LOGO; return; }
+  if(m.includes('easy')){ logoImg.src=EASY_LOGO; return; }
+  if(m.includes('ovo')){ logoImg.src=OVO_LOGO; return; }
+  if(m.includes('gopay')){ logoImg.src=GOPAY_LOGO; return; }
+  logoImg.style.display='none';
+}
+showLogo();
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function checkOrder(){
+let data=null;
+let start=Date.now();
+while(true){
+let passed=Math.floor((Date.now()-start)/1000);
+let left=Math.max(0,15-passed);
+let pct=Math.min(100,Math.floor((passed/15)*100));
+document.getElementById('secNum').innerText=left;
+document.getElementById('bar').style.width=pct+'%';
+document.getElementById('barTxt').innerText=pct+'% • '+left+' second reh gaye';
+if(ORDER_NO){
+let res=await sb.from('deposits').select('*').eq('order_no',ORDER_NO).maybeSingle();
+if(res.data){data=res.data;break;}
+}
+if(Date.now()-start>=15000) break;
+await sleep(700);
+}
+document.getElementById('bar').style.width='100%';
+if(!data){show404();return;}
+if(data.status==='expired'){show404();setTimeout(()=>{closePage();},2000);return;}
+if(data.status==='approved'){
+document.getElementById('amt').innerText=data.amount;
+document.getElementById('ord').innerText=data.order_no;
+m=(data.method||'').toLowerCase();setCurrency();showLogo();
+showMain(); showSuccessPage(data); return;
+}
+if(data.status==='rejected'){show404();return;}
+document.getElementById('amt').innerText=data.amount;
+document.getElementById('ord').innerText=data.order_no;
+document.getElementById('mth').innerText=data.method;
+m=(data.method||'').toLowerCase();
+setCurrency();
+setStep1ForMethod(m);
+showLogo();
+showMain();
+startTimer();
+}
+checkOrder();
+let s=840;
+function startTimer(){
+s=840;
+document.getElementById('t').innerText='14:00';
+if(TIMER_ID) clearInterval(TIMER_ID);
+TIMER_ID=setInterval(()=>{
+s--;
+if(s<=0){clearInterval(TIMER_ID);ORDER_NO='';document.getElementById('ord').innerText='Expired';show404();setTimeout(()=>{closePage();},2000);return;}
+let mm=Math.floor(s/60),sec=s%60;
+document.getElementById('t').innerText=(mm<10?'0'+mm:mm)+':'+(sec<10?'0'+sec:sec);
+},1000);
+}
+function confirmNum(){
+if(m.includes('usdt')||m.includes('binance')){
+  let w=document.getElementById('mynum').value.trim();
+  if(w.length<3){alert(CUR==='IDR'?'Tulis Nama / Alamat Wallet':'Naam / Wallet likho');return;}
+  document.getElementById('step2').classList.remove('lock');
+  document.getElementById('n2').style.background='#0b8a5f';document.getElementById('n2').style.color='#fff';
+  document.getElementById('dynQR').src=getQRForMethod(m);
+  document.getElementById('qrwrap').style.display='block';
+  let ab=document.getElementById('usdtAddrBox');if(ab){ab.style.display='block';document.getElementById('usdtAddrTxt').innerText=USDT_ADDRESS;}
+  goPage(2);
+  return;
+}
+let n=document.getElementById('mynum').value.replace(/\D/g,'');
+if(m.includes('dana')||m.includes('shopee')||m.includes('ovo')||m.includes('gopay')||m.includes('idr')){
+  if(!(n.startsWith('08') || n.startsWith('628') || n.startsWith('62')) || n.length<10){alert('Sahi Indonesia number likho - 08XX XXXX XXXX');return;}
+}else{
+  if(n.length<11||n.substring(0,2)!='03'){alert('Sahi 11 digit number likho - 03XX XXXXXXX');return;}
+}
+document.getElementById('step2').classList.remove('lock');
+document.getElementById('n2').style.background='#0b8a5f';document.getElementById('n2').style.color='#fff';
+document.getElementById('dynQR').src=getQRForMethod(m);
+document.getElementById('qrwrap').style.display='block';
+goPage(2);
+}
+function showTrx(){document.getElementById('trxbox').style.display='block';document.getElementById('trxbox').scrollIntoView({behavior:'smooth'});}
+async function submitTrx(){
+let t=document.getElementById('trx').value.trim();
+if(t.length<5){alert('Sahi Trx ID likho');return;}
+let orderNo = ORDER_NO;
+let num = (m.includes('usdt')||m.includes('binance')) ? document.getElementById('mynum').value.trim() : document.getElementById('mynum').value.replace(/\D/g,'');
+if(!orderNo){show404();return;}
+let {data:chk}=await sb.from('deposits').select('*').eq('order_no',orderNo).maybeSingle();
+if(!chk){show404();return;}
+if(chk.status==='expired'){show404();return;}
+let {error} = await sb.from('deposits').update({ number: num, trx_id: t, status: 'pending' }).eq('order_no', orderNo);
+if(error){alert('Submit nahi hua: '+error.message);return;}
+if(TIMER_ID) clearInterval(TIMER_ID);
+document.getElementById('t').innerText='00:00';
+document.getElementById('pendOrder').innerText=orderNo;
+document.getElementById('pendAmt').innerText=document.getElementById('amt').innerText;
+document.getElementById('pendTrx').innerText=t;
+goPage(3);
+startPolling(orderNo);
+}
+function startPolling(orderNo){
+if(POLL_ID) clearInterval(POLL_ID);
+POLL_ID=setInterval(async ()=>{
+let {data}=await sb.from('deposits').select('*').eq('order_no',orderNo).maybeSingle();
+if(!data){clearInterval(POLL_ID);show404();return;}
+if(data.status==='approved'){clearInterval(POLL_ID);showSuccessPage(data);}
+else if(data.status==='rejected'){clearInterval(POLL_ID);show404();}
+},3000);
+}
+function showSuccessPage(data){
+document.getElementById('succOrder').innerText=data.order_no;
+document.getElementById('succAmt').innerText=data.amount;
+goPage(4);
+let left=60;
+document.getElementById('succTimer').innerText=left;
+if(SUCCESS_TIMER) clearInterval(SUCCESS_TIMER);
+SUCCESS_TIMER=setInterval(()=>{
+left--;
+document.getElementById('succTimer').innerText=left;
+if(left<=0){clearInterval(SUCCESS_TIMER);show404();}
+},1000);
+}
+</script></body></html>
